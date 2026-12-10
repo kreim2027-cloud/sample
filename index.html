@@ -47,14 +47,14 @@
   // if three.js has not arrived in 12s, say so instead of showing a blank canvas
   window.__guard=setTimeout(function(){
     if(!window.__ready && !window.__err){
-      window.__fail('Still waiting for three.js from the CDN (three@0.161.0 on jsdelivr).\n'
-        +'Slow or blocked connection. The scene needs that one file.');
+      window.__fail('Still waiting for three.js (three.module.min.js).\n'
+        +'The scene needs that one file.');
     }
   },12000);
 </script>
 
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js" } }
+{ "imports": { "three": "./three.module.min.js" } }
 </script>
 
 <script type="module">
@@ -64,7 +64,7 @@ try{
 }catch(e){
   clearTimeout(window.__guard);
   window.__fail('three.js failed to load from the CDN.\n'
-    +'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js\n'
+    +'./three.module.min.js\n'
     +String(e && e.message || e));
   throw e;
 }
