@@ -38,7 +38,20 @@
 <script>
   window.__fail=function(msg){
     var d=document.getElementById('err');
-    if(d){ d.style.display='grid'; d.textContent=msg; }
+    if(d){
+      d.style.display='grid';
+      d.textContent='';
+      var box=document.createElement('div');
+      var t=document.createElement('div');
+      t.textContent=msg;
+      t.style.cssText='white-space:pre-wrap';
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent='إعادة المحاولة / Retry';
+      b.style.cssText='margin-top:16px;padding:10px 20px;border-radius:999px;border:0;cursor:pointer;background:#f0c26a;color:#231404;font:700 14px system-ui,sans-serif';
+      b.onclick=function(){ location.reload(); };
+      box.appendChild(t); box.appendChild(b); d.appendChild(box);
+    }
     window.__err=msg;
   };
   window.addEventListener('error',function(e){
@@ -47,7 +60,7 @@
   // if three.js has not arrived in 12s, say so instead of showing a blank canvas
   window.__guard=setTimeout(function(){
     if(!window.__ready && !window.__err){
-      window.__fail('Still waiting for three.js (three.module.min.js).\n'
+      window.__fail('Still waiting for three.js (./three.module.min.js).\n'
         +'The scene needs that one file.');
     }
   },12000);
@@ -63,14 +76,13 @@ try{
   THREE = await import('three');
 }catch(e){
   clearTimeout(window.__guard);
-  window.__fail('three.js failed to load from the CDN.\n'
-    +'./three.module.min.js\n'
+  window.__fail('three.js failed to load from ./three.module.min.js\n'
     +String(e && e.message || e));
   throw e;
 }
 if(!THREE || !THREE.WebGLRenderer){
   clearTimeout(window.__guard);
-  window.__fail('three.js loaded but did not expose WebGLRenderer. The CDN returned something unexpected.');
+  window.__fail('three.js loaded but did not expose WebGLRenderer. The file returned something unexpected.');
   throw new Error('bad three.js payload');
 }
 
