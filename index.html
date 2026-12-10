@@ -53,7 +53,11 @@ window.addEventListener('error',function(e){
   if(window.__ready) return;
   var t=e && (e.target||e.srcElement);
   if(t && t.tagName && t.tagName!=='WINDOW'){
-    if(!window.__errShown) window.__fail('A file failed to load: '+(t.currentSrc||t.src||t.href||t.tagName));
+    if(!window.__errShown){
+      var u=t.currentSrc||t.src||t.href||t.tagName;
+      var extra=/main\.js/.test(u)?'\nThat usually means three.module.min.js or one of the scene files did not download.':'';
+      window.__fail('A file failed to load: '+u+extra);
+    }
     return;
   }
   if(!window.__errShown) window.__fail('Error: '+((e&&e.message)||'unknown'));
