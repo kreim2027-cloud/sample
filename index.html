@@ -217,7 +217,7 @@ function build(){
 
   // ---------------- walls ----------------
   const plaster=(seed,base,rep)=>stdMat(surface({
-    seed,size:512,repeat:rep,normalStrength:2.6,
+    seed,size:512,repeat:rep,normalStrength:3.8,
     color:(u,v,n)=>{
       const big=n(u*3.5,v*3.5,5);
       const fine=n(u*40,v*40,3);
@@ -842,6 +842,32 @@ function buildStreet(scene){
       G.add(g);
     }
 
+    // ---- painted shop frontage ----
+    {
+      const teal=new THREE.MeshStandardMaterial({color:0x14413c,roughness:0.9,metalness:0.02});
+      const zf=FRONT-0.325;
+      const xL=shopX-shopW/2, xR=shopX+shopW/2;
+      const wL=(xL-0.06)-(x0+0.05), wR=(x1-0.05)-(xR+0.06);
+      G.add(box(wL,3.15,0.05,teal,(x0+0.05+xL-0.06)/2,WALK_TOP+1.57,zf));
+      G.add(box(Math.min(wR,0.9),3.15,0.05,teal,(xR+0.06+Math.min(wR,0.9))/2,WALK_TOP+1.57,zf));
+      G.add(box(shopW+0.12,0.34,0.05,teal,shopX,WALK_TOP+shopH+0.17,zf));
+      // painted name band under the awning line
+      const c=cvs(512,128),x=c.getContext('2d');
+      x.fillStyle='#0f4a46';x.fillRect(0,0,512,128);
+      x.fillStyle='#e9dcc0';x.textAlign='center';x.textBaseline='middle';
+      x.font='bold 58px "Noto Sans Arabic",system-ui,sans-serif';
+      x.fillText('بقالة الحاج سيد',256,52);
+      x.font='bold 26px "Noto Sans Arabic",system-ui,sans-serif';
+      x.fillStyle='#c8b894';
+      x.fillText('جملة و قطاعي',256,98);
+      const bt=texFrom(c,{repeat:[1,1]});
+      const bm=new THREE.MeshStandardMaterial({map:bt,roughness:0.85});
+      const band=new THREE.Mesh(new THREE.PlaneGeometry(1.35,0.34),bm);
+      band.position.set((x0+0.05+xL-0.06)/2,WALK_TOP+2.55,zf-0.05);
+      band.rotation.y=Math.PI;
+      G.add(band);
+    }
+
     // ---- awning ----
     {
       const aw=shopW+0.7, ad=1.55;
@@ -962,6 +988,10 @@ function buildStreet(scene){
     lampArm.rotation.z=Math.PI/2; lampArm.position.set(6.55,4.2,12.0); G.add(lampArm);
     const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),M.bulb);
     lamp.position.set(6.95,4.1,12.0); G.add(lamp);
+    const al=new THREE.PointLight(0xffb672,14,16,2);
+    al.position.set(8.3,3.4,17.5); G.add(al);
+    const al2=new THREE.PointLight(0xffc48a,6,10,2);
+    al2.position.set(7.0,4.0,12.0); G.add(al2);
   }
 
   // =========================================================
@@ -1450,7 +1480,7 @@ scene.add(fill);
 
 const street=buildStreet(scene);
 const drone=buildDrone();
-const D=new THREE.Vector3(-3.35,3.15,1.55);
+const D=new THREE.Vector3(-1.40,4.20,3.00);
 drone.position.copy(D);
 drone.rotation.set(0.07,0.62,0.04);
 scene.add(drone);
@@ -1477,7 +1507,7 @@ scene.add(drone);
 }
 
 const shots={
-  wide:{p:[-5.8,1.78,-1.1],t:[3.7,3.70,7.2],fov:60},
+  wide:{p:[-3.2,1.95,-2.2],t:[1.2,3.20,7.3],fov:60},
   close:{p:[D.x-0.86,D.y-0.44,D.z-0.80],t:[D.x,D.y+0.02,D.z],fov:44},
   low:{p:[D.x+0.55,0.34,D.z-2.30],t:[D.x,D.y-0.05,D.z],fov:74},
   debug:{p:[1.2,3.2,-4.0],t:[1.2,3.2,7.4],fov:52}
